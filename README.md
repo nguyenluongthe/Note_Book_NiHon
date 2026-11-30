@@ -175,6 +175,4 @@ Dự án được xây dựng tuân thủ đầy đủ quy trình **Spec-Driven 
 3. **Plan:** [`specs/001-japanese-vocab-notebook/plan.md`](file:///d:/project/nihongo/specs/001-japanese-vocab-notebook/plan.md) - Thiết kế kiến trúc module, schema SQLite, hợp đồng API.
 4. **Tasks:** [`specs/001-japanese-vocab-notebook/tasks.md`](file:///d:/project/nihongo/specs/001-japanese-vocab-notebook/tasks.md) - Danh mục nhiệm vụ triển khai tuần tự từ Backend đến Frontend và Verification.
 5. **Implement & Verify:** Triển khai code chuẩn xác và kiểm thử tự động đạt 100% test pass.
-#   N o t e _ B o o k _ N i H o n  
- #   N o t e _ B o o k _ N i H o n  
- 
+#

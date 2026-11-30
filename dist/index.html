@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0">
+  <meta name="theme-color" content="#dc2626">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Sổ tay từ vựng tiếng Nhật – Japanese Vocabulary Notebook</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header (Desktop & Tablet) -->
+    <header class="app-header">
+      <div class="header-brand">
+        <span class="brand-kanji">🌸</span>
+        <div class="brand-text">
+          <h1>Sổ tay từ vựng</h1>
+          <span class="subtitle">Japanese Vocabulary Notebook</span>
+        </div>
+      </div>
+
+      <nav class="app-nav desktop-nav">
+        <button class="nav-btn active" data-tab="search-view">
+          <span class="nav-icon">🔍</span> <span class="nav-label">Tra cứu</span>
+        </button>
+        <button class="nav-btn" data-tab="notebook-view">
+          <span class="nav-icon">📖</span> <span class="nav-label">Sổ tay</span> (<span id="nav-vocab-count">0</span>)
+        </button>
+        <button class="nav-btn" data-tab="kaiwa-view">
+          <span class="nav-icon">💬</span> <span class="nav-label">Hội thoại Kaiwa</span>
+        </button>
+        <button class="nav-btn" data-tab="flashcard-view">
+          <span class="nav-icon">🗂️</span> <span class="nav-label">Ôn Flashcard</span>
+        </button>
+        <button class="nav-btn" data-tab="batch-view">
+          <span class="nav-icon">⚡</span> <span class="nav-label">Nhập danh sách</span>
+        </button>
+        <button class="nav-btn" data-tab="translate-view">
+          <span class="nav-icon">🌐</span> <span class="nav-label">Dịch văn bản</span>
+        </button>
+        <button class="nav-btn" data-tab="stats-view">
+          <span class="nav-icon">📊</span> <span class="nav-label">Thống kê</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="theme-toggle-btn" class="theme-btn" title="Chuyển chế độ Sáng / Tối" aria-label="Toggle theme">
+          <span class="theme-icon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      <!-- 1. SEARCH VIEW -->
+      <section id="search-view" class="view-panel active">
+        <div class="search-hero">
+          <h2>Tra cứu từ vựng tiếng Nhật</h2>
+          <p class="search-desc">Tự động lấy cách đọc, furigana, nghĩa tiếng Việt và phân tích chi tiết từng chữ Kanji.</p>
+          
+          <form id="search-form" class="search-box">
+            <span class="search-input-icon">⛩️</span>
+            <input type="text" id="search-input" placeholder="Nhập từ cần tra (Kanji, Hiragana, Katakana hoặc Romaji)..." autocomplete="off" autofocus inputmode="search">
+            <button type="button" id="clear-search-btn" class="clear-btn" title="Xóa" style="display:none;" aria-label="Clear">&times;</button>
+            <button type="submit" class="btn btn-primary search-submit-btn" id="search-submit-btn">
+              <span>Tra cứu</span>
+            </button>
+          </form>
+
+          <div class="quick-picks-container">
+            <span class="quick-label">Gợi ý nhanh:</span>
+            <div class="quick-picks-scroll">
+              <button class="quick-tag" data-word="勉強">勉強 (Học tập)</button>
+              <button class="quick-tag" data-word="猫">猫 (Mèo)</button>
+              <button class="quick-tag" data-word="桜">桜 (Hoa anh đào)</button>
+              <button class="quick-tag" data-word="食べる">食べる (Ăn)</button>
+              <button class="quick-tag" data-word="約束">約束 (Lời hứa)</button>
+              <button class="quick-tag" data-word="時間">時間 (Thời gian)</button>
+              <button class="quick-tag" data-word="友達">友達 (Bạn bè)</button>
+              <button class="quick-tag" data-word="生活">生活 (Cuộc sống)</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="search-loading" class="loading-spinner" style="display: none;">
+          <div class="spinner"></div>
+          <p>Đang tra cứu song song từ điển, Kanji & dịch nghĩa tiếng Việt...</p>
+        </div>
+
+        <div id="search-results-container" class="search-results"></div>
+      </section>
+
+      <!-- 2. NOTEBOOK VIEW -->
+      <section id="notebook-view" class="view-panel">
+        <div class="notebook-header">
+          <div class="notebook-title-area">
+            <h2>Sổ tay của bạn</h2>
+            <span id="notebook-stats-pill" class="badge badge-info">0 từ</span>
+          </div>
+
+          <div class="notebook-controls">
+            <div class="filter-search-box">
+              <input type="text" id="notebook-search-input" placeholder="Lọc theo từ, cách đọc, nghĩa tiếng Việt, câu ví dụ..." inputmode="search">
+            </div>
+
+            <div class="filter-select-group">
+              <select id="notebook-category-filter" class="form-select">
+                <option value="">Tất cả chủ đề</option>
+                <option value="Giao tiếp hàng ngày">Giao tiếp hàng ngày</option>
+                <option value="Ẩm thực & Nhà hàng">Ẩm thực & Nhà hàng</option>
+                <option value="Mua sắm & Konbini">Mua sắm & Konbini</option>
+                <option value="Du lịch & Đi lại">Du lịch & Đi lại</option>
+                <option value="Công việc & Công sở">Công việc & Công sở</option>
+                <option value="Y tế & Sức khỏe">Y tế & Sức khỏe</option>
+                <option value="Luyện thi JLPT">Luyện thi JLPT</option>
+              </select>
+
+              <select id="notebook-status-filter" class="form-select">
+                <option value="">Tất cả trạng thái</option>
+                <option value="learning">Đang học</option>
+                <option value="mastered">Đã thuộc</option>
+              </select>
+
+              <select id="notebook-sort-select" class="form-select">
+                <option value="created_at-DESC">Mới lưu nhất</option>
+                <option value="created_at-ASC">Cũ nhất</option>
+                <option value="word-ASC">Từ A - Z</option>
+                <option value="review_count-DESC">Ôn tập nhiều nhất</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="category-pills-bar" class="category-pills-bar">
+            <!-- Dynamic Category Pills -->
+          </div>
+
+          <div id="notebook-tags-container" class="tags-filter-bar"></div>
+        </div>
+
+        <div id="notebook-list-container" class="vocab-cards-grid">
+          <!-- Vocab cards populated dynamically -->
+        </div>
+
+        <div id="notebook-empty" class="empty-state" style="display:none;">
+          <div class="empty-icon">📚</div>
+          <h3>Chưa có từ vựng nào trong sổ tay</h3>
+          <p>Bạn có thể tra cứu từ ở tab "Tra cứu" hoặc dùng tính năng "Nhập danh sách" để tự động thêm hàng loạt từ vào Flashcard!</p>
+          <div style="display: flex; gap: 0.5rem; justify-content: center;">
+            <button class="btn btn-primary" onclick="window.switchTab('search-view')">Đi đến Tra cứu</button>
+            <button class="btn btn-secondary" onclick="window.switchTab('batch-view')">Nhập danh sách</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. REAL-LIFE KAIWA CONVERSATIONS (HỘI THOẠI THỰC TẾ) -->
+      <section id="kaiwa-view" class="view-panel">
+        <div class="kaiwa-header">
+          <div class="kaiwa-title-area">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+              <div>
+                <h2>💬 Hội thoại tiếng Nhật giao tiếp thực tế (Kaiwa)</h2>
+                <p class="kaiwa-desc">Luyện nghe câu hội thoại thực tế theo ngữ cảnh chuẩn đời sống (Nhà hàng, Konbini, Nhà ga, Công sở, Bệnh viện...), tra cứu từ vựng và 1-chạm lưu câu/từ vào sổ tay ôn tập.</p>
+              </div>
+              <button id="add-kaiwa-scenario-btn" class="btn btn-primary">
+                ➕ Thêm tình huống Kaiwa mới
+              </button>
+            </div>
+          </div>
+
+          <div class="kaiwa-filter-bar">
+            <div class="kaiwa-category-chips" id="kaiwa-category-chips">
+              <!-- Rendered via JS -->
+            </div>
+            <div class="kaiwa-search-wrap">
+              <input type="text" id="kaiwa-search-input" placeholder="Tìm theo tình huống, từ khóa, câu nói..." inputmode="search">
+            </div>
+          </div>
+        </div>
+
+        <div class="kaiwa-layout">
+          <!-- Left: Scenarios List -->
+          <div class="kaiwa-scenarios-column">
+            <div class="section-subtitle">Tình huống hội thoại</div>
+            <div id="kaiwa-list-container" class="kaiwa-scenario-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Right: Interactive Dialogue Player & Detail -->
+          <div class="kaiwa-player-column">
+            <div id="kaiwa-player-empty" class="kaiwa-player-placeholder">
+              <div class="placeholder-icon">🎧</div>
+              <h3>Chọn một tình huống hội thoại</h3>
+              <p>Bấm vào bất kỳ tình huống nào bên trái để mở chi tiết đoạn hội thoại, nghe phát âm từng câu và lưu từ vựng vào Flashcard.</p>
+            </div>
+
+            <div id="kaiwa-player-content" class="kaiwa-player-card" style="display:none;">
+              <!-- Header info -->
+              <div class="player-header">
+                <div>
+                  <div class="player-tags-row">
+                    <span id="player-category-badge" class="badge badge-info">Ẩm thực</span>
+                    <span id="player-level-badge" class="badge badge-level">N5</span>
+                  </div>
+                  <h3 id="player-title" class="player-title">Tiêu đề tình huống</h3>
+                  <p id="player-desc" class="player-desc">Mô tả tình huống</p>
+                </div>
+                <div class="player-controls-top">
+                  <button id="player-play-all-btn" class="btn btn-primary btn-sm">
+                    ▶️ Nghe toàn bộ hội thoại
+                  </button>
+                </div>
+              </div>
+
+              <!-- Dialogue chat bubbles -->
+              <div class="dialogue-thread" id="dialogue-thread">
+                <!-- Dialogue bubbles rendered here -->
+              </div>
+
+              <!-- Quick Append Dialogue Line (Ghi thêm câu vào Kaiwa này) -->
+              <div class="append-line-box">
+                <div class="section-label">✍️ Thêm câu thoại vào tình huống này:</div>
+                <form id="append-line-form" class="append-line-form">
+                  <div class="append-line-row">
+                    <input type="text" id="append-line-speaker" class="append-input-speaker" placeholder="Người nói (Ví dụ: 私, 田中さん, 店員)" value="私">
+                    <input type="text" id="append-line-text" class="append-input-text japanese-input" placeholder="Nhập câu tiếng Nhật (Ví dụ: これをください。)..." required>
+                  </div>
+                  <div class="append-line-row" style="margin-top: 0.5rem;">
+                    <input type="text" id="append-line-trans" class="append-input-trans" placeholder="Bản dịch tiếng Việt (bỏ trống để tự động dịch)...">
+                    <button type="submit" class="btn btn-secondary btn-sm" id="append-line-submit-btn">
+                      ➕ Ghi câu này
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Scenario Key Vocabulary (1-Click Save to Flashcard) -->
+              <div class="kaiwa-vocab-section">
+                <div class="section-label">🔑 Từ vựng mấu chốt trong tình huống (Bấm "+" để lưu vào Flashcard):</div>
+                <div id="kaiwa-vocab-chips" class="kaiwa-vocab-grid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. BATCH IMPORT & AUTO-FLASHCARD GENERATOR -->
+      <section id="batch-view" class="view-panel">
+        <div class="batch-header">
+          <h2>Nhập danh sách từ vựng & Tự tạo Flashcard</h2>
+          <p>Dán danh sách các từ tiếng Nhật cần học. Hệ thống sẽ tự động tra cứu cách đọc, Furigana, nghĩa tiếng Việt và phân tích Kanji để lưu ngay vào Flashcard cho bạn.</p>
+        </div>
+
+        <div class="batch-card">
+          <div class="form-group">
+            <label for="batch-text-input">Danh sách từ vựng (mỗi từ một dòng hoặc cách nhau bởi dấu phẩy):</label>
+            <textarea id="batch-text-input" rows="7" placeholder="Ví dụ:&#10;勉強&#10;食べる&#10;約束&#10;友達&#10;桜" style="font-family: var(--font-family-japanese); font-size: 1.05rem;"></textarea>
+          </div>
+
+          <div class="batch-form-row">
+            <div class="form-group" style="flex: 1;">
+              <label for="batch-category-select">Chủ đề phân loại:</label>
+              <select id="batch-category-select" class="form-select">
+                <option value="Giao tiếp hàng ngày" selected>Giao tiếp hàng ngày</option>
+                <option value="Ẩm thực & Nhà hàng">Ẩm thực & Nhà hàng</option>
+                <option value="Mua sắm & Konbini">Mua sắm & Konbini</option>
+                <option value="Du lịch & Đi lại">Du lịch & Đi lại</option>
+                <option value="Công việc & Công sở">Công việc & Công sở</option>
+                <option value="Y tế & Sức khỏe">Y tế & Sức khỏe</option>
+                <option value="Luyện thi JLPT">Luyện thi JLPT</option>
+                <option value="Trường học & Bạn bè">Trường học & Bạn bè</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="flex: 1;">
+              <label for="batch-tags-input">Thẻ phụ (Tags):</label>
+              <input type="text" id="batch-tags-input" placeholder="Ví dụ: N4, Bài 1">
+            </div>
+
+            <div class="form-group" style="width: 140px;">
+              <label for="batch-status-select">Trạng thái:</label>
+              <select id="batch-status-select" class="form-select">
+                <option value="learning" selected>Đang học</option>
+                <option value="mastered">Đã thuộc</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="batch-actions">
+            <button id="batch-submit-btn" class="btn btn-primary btn-lg">
+              <span>⚡ Tự động tìm & Lưu vào Flashcard</span>
+            </button>
+          </div>
+
+          <div id="batch-progress" class="batch-progress-box" style="display:none;">
+            <div class="spinner" style="width: 28px; height: 28px; margin: 0 0 0.5rem 0;"></div>
+            <div id="batch-status-text">Đang tự động tra cứu và tạo Flashcard...</div>
+          </div>
+
+          <div id="batch-result-box" class="batch-result-box" style="display:none;"></div>
+        </div>
+      </section>
+
+      <!-- 4. TEXT & SENTENCE TRANSLATION (VĂN BẢN DỊCH) -->
+      <section id="translate-view" class="view-panel">
+        <div class="translate-header">
+          <h2>Dịch văn bản & Trích xuất từ vựng</h2>
+          <p>Nhập câu văn hoặc đoạn văn tiếng Nhật để dịch sang tiếng Việt, tự động phân tích chữ Hán và thêm trực tiếp vào Flashcard kèm ngữ cảnh câu dịch.</p>
+        </div>
+
+        <div class="translate-card">
+          <div class="form-group">
+            <label for="passage-input">Văn bản tiếng Nhật:</label>
+            <textarea id="passage-input" rows="4" placeholder="Ví dụ: 私は毎日日本語を勉強しています。来年日本へ旅行に行きたいです。" style="font-family: var(--font-family-japanese); font-size: 1.1rem;"></textarea>
+          </div>
+
+          <div class="translate-actions">
+            <button id="translate-submit-btn" class="btn btn-primary">
+              <span>🌐 Dịch & Phân tích câu</span>
+            </button>
+          </div>
+
+          <div id="passage-loading" class="loading-spinner" style="display:none; padding: 1.5rem 0;">
+            <div class="spinner"></div>
+            <p>Đang dịch văn bản và bóc tách chữ Hán...</p>
+          </div>
+
+          <div id="passage-result-card" class="passage-result-area" style="display:none;">
+            <div class="translation-output-box">
+              <div class="section-label">Bản dịch tiếng Việt:</div>
+              <div id="passage-output-text" class="passage-vietnamese-text"></div>
+            </div>
+
+            <div class="passage-kanji-box">
+              <div class="section-label">Các chữ Hán có trong văn bản (Bấm để xem và lưu vào Flashcard):</div>
+              <div id="passage-kanji-chips" class="passage-kanji-grid"></div>
+            </div>
+
+            <div class="passage-quick-save-bar">
+              <button id="save-sentence-flashcard-btn" class="btn btn-secondary">
+                💾 Lưu câu văn & bản dịch này làm ngữ cảnh Flashcard
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. FLASHCARD STUDY VIEW -->
+      <section id="flashcard-view" class="view-panel">
+        <div class="flashcard-deck-header">
+          <h2>Chế độ Ôn tập Flashcard</h2>
+          <div class="flashcard-deck-options">
+            <select id="flashcard-category-select" class="form-select">
+              <option value="">Tất cả chủ đề</option>
+              <option value="Giao tiếp hàng ngày">Giao tiếp hàng ngày</option>
+              <option value="Ẩm thực & Nhà hàng">Ẩm thực & Nhà hàng</option>
+              <option value="Mua sắm & Konbini">Mua sắm & Konbini</option>
+              <option value="Du lịch & Đi lại">Du lịch & Đi lại</option>
+              <option value="Công việc & Công sở">Công việc & Công sở</option>
+              <option value="Y tế & Sức khỏe">Y tế & Sức khỏe</option>
+              <option value="Luyện thi JLPT">Luyện thi JLPT</option>
+            </select>
+            <select id="flashcard-filter-select" class="form-select">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="learning" selected>Chỉ từ đang học</option>
+              <option value="mastered">Từ đã thuộc</option>
+            </select>
+            <button id="start-flashcard-btn" class="btn btn-primary">Bắt đầu phiên ôn</button>
+          </div>
+        </div>
+
+        <div id="flashcard-active-container" class="flashcard-play-area" style="display:none;">
+          <div class="flashcard-progress">
+            <div class="progress-bar-bg">
+              <div id="flashcard-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
+            </div>
+            <div class="progress-text">
+              Thẻ <span id="fc-current-index">1</span> / <span id="fc-total-count">10</span>
+            </div>
+          </div>
+
+          <!-- Flip Card (Touch & Click Enabled) -->
+          <div class="flashcard-perspective">
+            <div id="flashcard-element" class="flashcard-card">
+              <!-- Front Side -->
+              <div class="flashcard-face flashcard-front">
+                <span class="card-prompt">Từ vựng</span>
+                <div id="fc-front-word" class="fc-japanese-word">勉強</div>
+                <button type="button" class="audio-btn fc-audio-btn" id="fc-audio-btn" title="Nghe phát âm" aria-label="Play audio">🔊</button>
+                <div class="card-hint">Chạm hoặc nhấn <kbd>Space</kbd> để lật thẻ</div>
+              </div>
+
+              <!-- Back Side -->
+              <div class="flashcard-face flashcard-back">
+                <div class="fc-back-header">
+                  <div id="fc-back-furigana" class="fc-furigana-display"></div>
+                  <button type="button" class="audio-btn fc-audio-btn" id="fc-back-audio-btn" title="Nghe phát âm" aria-label="Play audio">🔊</button>
+                </div>
+                
+                <div class="fc-back-meanings">
+                  <div class="meaning-label">Nghĩa tiếng Việt:</div>
+                  <div id="fc-back-vietnamese" class="fc-vietnamese-text"></div>
+                </div>
+
+                <div id="fc-back-kanji-section" class="fc-kanji-breakdown"></div>
+
+                <!-- Context Sentence & Translation -->
+                <div id="fc-back-context" class="fc-context-box" style="display:none;">
+                  <div class="context-label">📌 Câu văn ngữ cảnh:</div>
+                  <div id="fc-context-sentence" class="fc-context-text"></div>
+                  <div id="fc-context-translation" class="fc-context-trans"></div>
+                </div>
+
+                <div id="fc-back-notes" class="fc-notes-box" style="display:none;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls (Large Touch-Friendly Action Buttons) -->
+          <div class="flashcard-controls">
+            <button id="fc-flip-btn" class="btn btn-secondary fc-main-flip-btn">
+              🔄 Lật thẻ <span class="hotkey">(Space)</span>
+            </button>
+            <div class="fc-rating-buttons">
+              <button id="fc-btn-again" class="btn btn-danger fc-action-btn">
+                ❌ Cần ôn lại <span class="hotkey">(1)</span>
+              </button>
+              <button id="fc-btn-good" class="btn btn-success fc-action-btn">
+                ✅ Đã nhớ <span class="hotkey">(2)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="flashcard-summary" class="flashcard-summary-card" style="display: none;">
+          <div class="summary-icon">🎉</div>
+          <h3>Hoàn thành phiên ôn tập!</h3>
+          <p id="summary-text">Bạn đã ôn tập xong tất cả các từ trong lượt này.</p>
+          <div class="summary-actions">
+            <button id="fc-restart-btn" class="btn btn-primary">Ôn tập tiếp</button>
+            <button class="btn btn-secondary" onclick="window.switchTab('notebook-view')">Xem Sổ tay</button>
+          </div>
+        </div>
+
+        <div id="flashcard-empty" class="empty-state">
+          <div class="empty-icon">🎴</div>
+          <h3>Sẵn sàng ôn tập</h3>
+          <p>Chọn nhóm từ và bấm "Bắt đầu phiên ôn" để rèn luyện trí nhớ qua Flashcard tương tác.</p>
+        </div>
+      </section>
+
+      <!-- 6. STATS & BACKUP VIEW -->
+      <section id="stats-view" class="view-panel">
+        <div class="stats-header">
+          <h2>Thống kê & Quản lý dữ liệu</h2>
+          <p>Theo dõi tiến trình học tập và sao lưu từ vựng an toàn trên thiết bị của bạn.</p>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-icon">📚</div>
+            <div class="metric-val" id="metric-total-words">0</div>
+            <div class="metric-title">Tổng từ vựng đã lưu</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">⭐</div>
+            <div class="metric-val" id="metric-mastered-words">0</div>
+            <div class="metric-title">Từ đã thuộc</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">🌱</div>
+            <div class="metric-val" id="metric-learning-words">0</div>
+            <div class="metric-title">Từ đang học</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">🎯</div>
+            <div class="metric-val" id="metric-mastery-rate">0%</div>
+            <div class="metric-title">Tỷ lệ thành thạo</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">🔁</div>
+            <div class="metric-val" id="metric-total-reviews">0</div>
+            <div class="metric-title">Tổng lượt ôn tập</div>
+          </div>
+        </div>
+
+        <div class="backup-grid">
+          <!-- Export -->
+          <div class="tool-card">
+            <div class="tool-icon">💾</div>
+            <h3>Xuất dữ liệu (Backup)</h3>
+            <p>Tải toàn bộ danh sách từ vựng, ghi chú và tiến độ học tập về máy dưới dạng tệp tin JSON an toàn.</p>
+            <a href="/api/export" class="btn btn-primary" download="nihongo_vocab_export.json">
+              📥 Tải xuống tệp JSON
+            </a>
+          </div>
+
+          <!-- Import -->
+          <div class="tool-card">
+            <div class="tool-icon">📂</div>
+            <h3>Nhập dữ liệu (Restore)</h3>
+            <p>Khôi phục hoặc gộp danh sách từ vựng từ tệp JSON đã lưu trước đó.</p>
+            <div class="import-form-area">
+              <input type="file" id="import-file-input" accept=".json" class="file-input">
+              <button id="import-btn" class="btn btn-secondary">
+                📤 Nhập vào sổ tay
+              </button>
+            </div>
+            <div id="import-status" class="import-status-msg"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Save / Edit Word Modal -->
+    <div id="save-modal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modal-title">Lưu & Tùy chỉnh từ vựng</h3>
+          <button class="modal-close-btn" id="modal-close-btn" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <!-- Exact Word Editing (Lưu đúng từ cần) -->
+          <div class="modal-fields-row">
+            <div class="form-group" style="flex: 1;">
+              <label for="modal-word-input">Từ vựng (Kanji / Từ cần lưu):</label>
+              <input type="text" id="modal-word-input" class="japanese-input">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label for="modal-reading-input">Cách đọc (Kana):</label>
+              <input type="text" id="modal-reading-input" class="japanese-input">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="modal-meaning-input">Nghĩa tiếng Việt:</label>
+            <input type="text" id="modal-meaning-input" placeholder="Nghĩa của từ">
+          </div>
+
+          <!-- Custom Audio (File & Link) -->
+          <div class="modal-audio-section">
+            <div class="section-label" style="margin-bottom: 0.4rem;">🔊 Âm thanh phát âm tùy chỉnh:</div>
+            
+            <div class="form-group">
+              <label for="modal-audio-url-input">Link phát thanh (URL trực tuyến):</label>
+              <input type="url" id="modal-audio-url-input" placeholder="https://.../audio.mp3">
+            </div>
+
+            <div class="form-group">
+              <label for="modal-audio-file-input">Hoặc tải file nghe từ máy tính (.mp3, .wav, .m4a):</label>
+              <div class="audio-upload-row">
+                <input type="file" id="modal-audio-file-input" accept="audio/*" class="file-input">
+                <button type="button" id="modal-upload-audio-btn" class="btn btn-secondary btn-sm">Tải lên</button>
+              </div>
+              <div id="modal-audio-upload-status" class="audio-upload-msg"></div>
+            </div>
+          </div>
+
+          <!-- Context Sentence & Translation -->
+          <div class="modal-context-section">
+            <div class="section-label" style="margin-bottom: 0.4rem;">📌 Văn bản / Câu ngữ cảnh:</div>
+            <div class="form-group">
+              <label for="modal-context-text-input">Câu ví dụ tiếng Nhật:</label>
+              <input type="text" id="modal-context-text-input" placeholder="Ví dụ: 毎朝日本語を勉強します。">
+            </div>
+            <div class="form-group">
+              <label for="modal-context-trans-input">Bản dịch câu ví dụ:</label>
+              <input type="text" id="modal-context-trans-input" placeholder="Ví dụ: Mỗi sáng tôi đều học tiếng Nhật.">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="modal-category-select">Chủ đề (Category):</label>
+            <select id="modal-category-select" class="form-select">
+              <option value="Giao tiếp hàng ngày">Giao tiếp hàng ngày</option>
+              <option value="Ẩm thực & Nhà hàng">Ẩm thực & Nhà hàng</option>
+              <option value="Mua sắm & Konbini">Mua sắm & Konbini</option>
+              <option value="Du lịch & Đi lại">Du lịch & Đi lại</option>
+              <option value="Công việc & Công sở">Công việc & Công sở</option>
+              <option value="Y tế & Sức khỏe">Y tế & Sức khỏe</option>
+              <option value="Luyện thi JLPT">Luyện thi JLPT</option>
+              <option value="Trường học & Bạn bè">Trường học & Bạn bè</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="modal-notes-input">Ghi chú cá nhân:</label>
+            <textarea id="modal-notes-input" rows="2" placeholder="Ghi chú thêm..."></textarea>
+          </div>
+
+          <div class="modal-fields-row">
+            <div class="form-group" style="flex: 2;">
+              <label for="modal-tags-input">Thẻ phân loại (cách nhau bởi dấu phẩy):</label>
+              <input type="text" id="modal-tags-input" placeholder="Ví dụ: N3, Du lịch, Thức ăn">
+            </div>
+
+            <div class="form-group" style="flex: 1;">
+              <label for="modal-status-select">Trạng thái:</label>
+              <select id="modal-status-select" class="form-select">
+                <option value="learning">Đang học</option>
+                <option value="mastered">Đã thuộc</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="modal-cancel-btn">Hủy</button>
+          <button type="button" class="btn btn-primary" id="modal-confirm-btn">Lưu từ vựng</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create Custom Kaiwa Scenario Modal -->
+    <div id="kaiwa-modal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>➕ Thêm tình huống Kaiwa mới</h3>
+          <button class="modal-close-btn" id="kaiwa-modal-close-btn" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="kaiwa-title-input">Tên tình huống / Đề tài:</label>
+            <input type="text" id="kaiwa-title-input" placeholder="Ví dụ: Đặt bàn tiệc tại quán Izakaya, Trả giá mua đồ..." required>
+          </div>
+
+          <div class="modal-fields-row">
+            <div class="form-group" style="flex: 1;">
+              <label for="kaiwa-category-select">Chủ đề:</label>
+              <select id="kaiwa-category-select" class="form-select">
+                <option value="Giao tiếp hàng ngày">Giao tiếp hàng ngày</option>
+                <option value="Ẩm thực & Nhà hàng">Ẩm thực & Nhà hàng</option>
+                <option value="Mua sắm & Konbini">Mua sắm & Konbini</option>
+                <option value="Du lịch & Đi lại">Du lịch & Đi lại</option>
+                <option value="Công việc & Công sở">Công việc & Công sở</option>
+                <option value="Y tế & Sức khỏe">Y tế & Sức khỏe</option>
+                <option value="Luyện thi JLPT">Luyện thi JLPT</option>
+                <option value="Trường học & Bạn bè">Trường học & Bạn bè</option>
+              </select>
+            </div>
+            <div class="form-group" style="width: 120px;">
+              <label for="kaiwa-level-select">Trình độ:</label>
+              <select id="kaiwa-level-select" class="form-select">
+                <option value="N5">N5</option>
+                <option value="N4" selected>N4</option>
+                <option value="N3">N3</option>
+                <option value="N2">N2</option>
+                <option value="N1">N1</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="kaiwa-desc-input">Mô tả bối cảnh:</label>
+            <input type="text" id="kaiwa-desc-input" placeholder="Ví dụ: Tình huống khi gọi điện đặt bàn cho 4 người vào tối thứ Sáu...">
+          </div>
+
+          <!-- First dialogue line -->
+          <div class="modal-context-section">
+            <div class="section-label" style="margin-bottom: 0.4rem;">💬 Câu thoại mở đầu:</div>
+            <div class="modal-fields-row">
+              <div class="form-group" style="width: 140px;">
+                <label for="kaiwa-first-speaker">Người nói:</label>
+                <input type="text" id="kaiwa-first-speaker" value="私 (Tôi)">
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label for="kaiwa-first-japanese">Câu tiếng Nhật:</label>
+                <input type="text" id="kaiwa-first-japanese" class="japanese-input" placeholder="Ví dụ: すみません、今夜4名で予約できますか？" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="kaiwa-first-trans">Bản dịch tiếng Việt (để trống sẽ tự động dịch):</label>
+              <input type="text" id="kaiwa-first-trans" placeholder="Ví dụ: Xin lỗi, tối nay tôi có thể đặt bàn 4 người được không?">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="kaiwa-modal-cancel-btn">Hủy</button>
+          <button type="button" class="btn btn-primary" id="kaiwa-modal-submit-btn">Tạo tình huống Kaiwa</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom App Bar (Native App Navigation) -->
+    <nav class="mobile-bottom-nav">
+      <button class="bottom-nav-item active" data-tab="search-view">
+        <span class="bottom-nav-icon">🔍</span>
+        <span class="bottom-nav-label">Tra cứu</span>
+      </button>
+      <button class="bottom-nav-item" data-tab="notebook-view">
+        <span class="bottom-nav-icon-wrap">
+          <span class="bottom-nav-icon">📖</span>
+          <span class="mobile-badge" id="mobile-vocab-badge">0</span>
+        </span>
+        <span class="bottom-nav-label">Sổ tay</span>
+      </button>
+      <button class="bottom-nav-item" data-tab="kaiwa-view">
+        <span class="bottom-nav-icon">💬</span>
+        <span class="bottom-nav-label">Kaiwa</span>
+      </button>
+      <button class="bottom-nav-item" data-tab="flashcard-view">
+        <span class="bottom-nav-icon">🗂️</span>
+        <span class="bottom-nav-label">Ôn tập</span>
+      </button>
+      <button class="bottom-nav-item" data-tab="batch-view">
+        <span class="bottom-nav-icon">⚡</span>
+        <span class="bottom-nav-label">Nhập ds</span>
+      </button>
+      <button class="bottom-nav-item" data-tab="translate-view">
+        <span class="bottom-nav-icon">🌐</span>
+        <span class="bottom-nav-label">Dịch</span>
+      </button>
+    </nav>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
